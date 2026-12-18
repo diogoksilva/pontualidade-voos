@@ -25,7 +25,7 @@ table Empresa
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_empresa.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/dim_empresa.parquet")))
 				in
 				    Fonte
 

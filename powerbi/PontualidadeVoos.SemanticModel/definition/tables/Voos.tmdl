@@ -86,7 +86,7 @@ table Voos
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/fato_voos.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/fato_voos.parquet")))
 				in
 				    Fonte
 

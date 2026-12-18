@@ -26,7 +26,7 @@ table Rota
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_rota.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/dim_rota.parquet")))
 				in
 				    Fonte
 

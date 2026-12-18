@@ -51,7 +51,7 @@ table Horário
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_hora.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/dim_hora.parquet")))
 				in
 				    Fonte
 

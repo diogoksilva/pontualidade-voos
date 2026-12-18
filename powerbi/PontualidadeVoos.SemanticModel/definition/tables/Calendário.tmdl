@@ -68,7 +68,7 @@ table Calendário
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_calendario.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/dim_calendario.parquet")))
 				in
 				    Fonte
 

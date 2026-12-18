@@ -74,7 +74,7 @@ table Origem
 		mode: import
 		source =
 				let
-				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_aeroporto.parquet"))
+				    Fonte = Parquet.Document(Binary.Buffer(Web.Contents(PastaDados & "/dim_aeroporto.parquet")))
 				in
 				    Fonte
 
