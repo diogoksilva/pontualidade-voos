@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["_Medidas","Voos","Calendário","Empresa","Origem","Destino","Rota","Horário","PastaDados"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Medidas
+ref table Voos
+ref table Calendário
+ref table Empresa
+ref table Origem
+ref table Destino
+ref table Rota
+ref table Horário
+
+ref cultureInfo pt-BR
+

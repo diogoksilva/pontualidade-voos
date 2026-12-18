@@ -1,0 +1,410 @@
+table _Medidas
+	lineageTag: 7aaa178c-e5f3-4be5-95d7-5b055769f491
+
+	/// Voos domésticos de passageiros com horário previsto.
+	measure 'Voos planejados' = COUNTROWS(Voos)
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 0ca1b1d0-19be-42ac-b4e3-a986b4f41da7
+
+	/// Voos planejados que decolaram.
+	measure 'Voos realizados' = [Voos planejados] - [Voos cancelados]
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: fa7bd5be-75f6-4bdf-87fa-b4f175b5028f
+
+	/// Voos planejados que não aconteceram.
+	measure 'Voos cancelados' = SUM(Voos[cancelado])
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 67b253f4-1fbf-423d-ba68-1949954fa730
+
+	/// Cancelados sobre planejados.
+	measure '% Cancelamento' = DIVIDE([Voos cancelados], [Voos planejados])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Volume
+		lineageTag: 046beef0-9526-44cf-92ed-bb987d092282
+
+	/// Voos que chegaram com menos de 15 minutos de atraso, entre os realizados.
+	measure '% Pontualidade' =
+			VAR Medidos = COUNT(Voos[atraso_chegada_min])
+			VAR Pontuais =
+			    CALCULATE(
+			        COUNT(Voos[atraso_chegada_min]),
+			        KEEPFILTERS(Voos[atraso_chegada_min] < 15)
+			    )
+			RETURN
+			    DIVIDE(Pontuais, Medidos)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Pontualidade
+		lineageTag: 2f5a5547-1705-4307-8dd5-8ab4ef1ed02d
+
+	/// Voos que partiram com menos de 15 minutos de atraso.
+	measure '% Pontualidade na partida' =
+			DIVIDE(
+			    CALCULATE(
+			        COUNT(Voos[atraso_partida_min]),
+			        KEEPFILTERS(Voos[atraso_partida_min] < 15)
+			    ),
+			    COUNT(Voos[atraso_partida_min])
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Pontualidade
+		lineageTag: 1932d74e-061d-483d-9a70-fd03ae3eeb64
+
+	/// Voos que chegaram com 15 minutos ou mais de atraso.
+	measure 'Voos atrasados' =
+			CALCULATE(
+			    COUNT(Voos[atraso_chegada_min]),
+			    KEEPFILTERS(Voos[atraso_chegada_min] >= 15)
+			)
+		formatString: #,0
+		displayFolder: 2. Pontualidade
+		lineageTag: c396c5d4-7e21-46d3-bf29-df93a9c46e59
+
+	/// Voos que chegaram com 60 minutos ou mais de atraso.
+	measure '% Atraso de 1h ou mais' =
+			DIVIDE(
+			    CALCULATE(
+			        COUNT(Voos[atraso_chegada_min]),
+			        KEEPFILTERS(Voos[atraso_chegada_min] >= 60)
+			    ),
+			    COUNT(Voos[atraso_chegada_min])
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Pontualidade
+		lineageTag: 0c2db09d-9ad1-4959-8a78-880cd34eff16
+
+	/// Média de minutos, só entre os voos que chegaram atrasados.
+	measure 'Atraso médio dos atrasados (min)' =
+			CALCULATE(
+			    AVERAGE(Voos[atraso_chegada_min]),
+			    KEEPFILTERS(Voos[atraso_chegada_min] >= 15)
+			)
+		formatString: #,0
+		displayFolder: 2. Pontualidade
+		lineageTag: 963d675d-4f8d-4f6c-8c9f-7e1899245e43
+
+	/// Mesmo período do ano anterior, só até o último dia com dados. Exige um único ano no filtro.
+	measure '% Pontualidade ano anterior' =
+			VAR UltimoDia = CALCULATE(MAX(Voos[data]), REMOVEFILTERS())
+			VAR DiasComDados =
+			    CALCULATETABLE(
+			        VALUES('Calendário'[Data]),
+			        KEEPFILTERS('Calendário'[Data] <= UltimoDia)
+			    )
+			RETURN
+			    IF(
+			        HASONEVALUE('Calendário'[Ano]),
+			        CALCULATE([% Pontualidade], SAMEPERIODLASTYEAR(DiasComDados))
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Comparações
+		lineageTag: 9eab878d-9f25-469a-9024-e4cbc19e3e15
+
+	/// Diferença em pontos percentuais para o mesmo período do ano anterior.
+	measure 'Variação da pontualidade (p.p.)' =
+			VAR Atual = [% Pontualidade]
+			VAR Anterior = [% Pontualidade ano anterior]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+			        (Atual - Anterior) * 100
+			    )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3. Comparações
+		lineageTag: f723788a-2dd3-4305-8881-5b55505cf121
+
+	/// Média do país no mesmo período, ignorando empresa, aeroporto, rota e horário.
+	measure '% Pontualidade Brasil' =
+			CALCULATE(
+			    [% Pontualidade],
+			    REMOVEFILTERS(Empresa),
+			    REMOVEFILTERS(Origem),
+			    REMOVEFILTERS(Destino),
+			    REMOVEFILTERS(Rota),
+			    REMOVEFILTERS('Horário')
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Comparações
+		lineageTag: 7ad4f32e-588b-445c-bee8-93d7b7e5feab
+
+	/// Pontos percentuais acima ou abaixo da média do país.
+	measure 'Diferença para o Brasil (p.p.)' =
+			VAR Atual = [% Pontualidade]
+			RETURN
+			    IF(NOT ISBLANK(Atual), (Atual - [% Pontualidade Brasil]) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3. Comparações
+		lineageTag: 657423dc-1290-444d-a6c4-05c3e8011d6d
+
+	/// Voos que chegaram com 15 minutos ou mais de atraso, entre os realizados.
+	measure '% Voos atrasados' =
+			VAR Pontuais = [% Pontualidade]
+			RETURN
+			    IF(NOT ISBLANK(Pontuais), 1 - Pontuais)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Pontualidade
+		lineageTag: 52f71bef-e6f4-4762-9bb4-af446bcfe074
+
+	/// Média do país no mesmo período.
+	measure '% Voos atrasados Brasil' = 1 - [% Pontualidade Brasil]
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Comparações
+		lineageTag: ea76ef42-e4fd-43a5-8894-083a57f29c10
+
+	/// Mesmo mês do ano anterior, sem cortar nos meses que ainda não têm dados. Para o gráfico de linhas.
+	measure '% Pontualidade ano anterior (ano todo)' =
+			IF(
+			    HASONEVALUE('Calendário'[Ano]),
+			    CALCULATE([% Pontualidade], SAMEPERIODLASTYEAR('Calendário'[Data]))
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Comparações
+		lineageTag: 17157afc-eddb-449c-bb01-745a5792fd86
+
+	/// 1 quando há pelo menos 3 voos por dia, em média, no período filtrado. Evita rankings com poucos voos.
+	measure 'Tem volume mínimo' =
+			VAR Dias =
+			    CALCULATE(
+			        DISTINCTCOUNT(Voos[data]),
+			        REMOVEFILTERS(Rota), REMOVEFILTERS(Origem), REMOVEFILTERS(Destino),
+			        REMOVEFILTERS(Empresa), REMOVEFILTERS('Horário')
+			    )
+			RETURN
+			    IF([Voos planejados] >= 3 * Dias, 1)
+		formatString: 0
+		displayFolder: 4. Apoio ao painel
+		lineageTag: eedf07ff-c0d7-42dd-998e-cff06bae7ff3
+
+	/// Só os 15 aeroportos de origem com mais voos.
+	measure '% Atrasados (15 maiores aeroportos)' =
+			IF(
+			    RANKX(ALLSELECTED(Origem[Origem]), [Voos planejados]) <= 15,
+			    [% Voos atrasados]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 98f442a8-44fc-47b3-a11f-e6154dd407a5
+
+	/// Só itens com pelo menos 3 voos por dia.
+	measure '% Atrasados (volume mínimo)' = IF([Tem volume mínimo] = 1, [% Voos atrasados])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 8270ae26-157b-4b6b-9fc5-a3f3db7b98f8
+
+	/// As 8 rotas que mais atrasam, com volume mínimo.
+	measure '% Atrasados (8 piores rotas)' =
+			VAR Atual = [% Atrasados (volume mínimo)]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Atual) && RANKX(ALLSELECTED(Rota[Rota]), [% Atrasados (volume mínimo)]) <= 8,
+			        Atual
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Apoio ao painel
+		lineageTag: b9c4e27d-5f7b-44b2-a9d6-276f33988c67
+
+	/// As 8 rotas que menos atrasam, com volume mínimo.
+	measure '% Atrasados (8 melhores rotas)' =
+			VAR Atual = [% Atrasados (volume mínimo)]
+			VAR Rotas =
+			    FILTER(ALLSELECTED(Rota[Rota]), NOT ISBLANK([% Atrasados (volume mínimo)]))
+			RETURN
+			    IF(
+			        NOT ISBLANK(Atual) && RANKX(Rotas, [% Atrasados (volume mínimo)], , ASC) <= 8,
+			        Atual
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 80f53de4-b256-452b-84d6-3a96589dba37
+
+	/// Para horas e dias: esconde combinações com menos de 100 voos, em que o percentual engana.
+	measure '% Atrasados (mín. 100 voos)' = IF([Voos planejados] >= 100, [% Voos atrasados])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 8810e43f-8baf-4118-9673-9fe8907b96c0
+
+	/// Posição do aeroporto, só com volume mínimo.
+	measure 'Longitude no mapa' = IF([Tem volume mínimo] = 1, AVERAGE(Origem[Origem longitude]))
+		formatString: 0.00
+		displayFolder: 4. Apoio ao painel
+		lineageTag: dc4acc35-f3ef-4b3c-a4eb-f2033a82327d
+
+	/// Posição do aeroporto, só com volume mínimo.
+	measure 'Latitude no mapa' = IF([Tem volume mínimo] = 1, AVERAGE(Origem[Origem latitude]))
+		formatString: 0.00
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 77d72f90-4fdb-4ef5-b26e-b995c4187303
+
+	/// Linha de apoio do cartão.
+	measure 'Texto pontualidade' =
+			VAR Variacao = [Variação da pontualidade (p.p.)]
+			RETURN
+			    IF(ISBLANK(Variacao), "sem ano anterior", FORMAT(Variacao, "+0.0;-0.0;0.0", "pt-BR") & " p.p. vs. ano anterior")
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 1cfe4117-4d21-4408-b37e-82d80e8db4a1
+
+	/// Linha de apoio do cartão.
+	measure 'Texto voos' =
+			VAR UltimoDia = CALCULATE(MAX(Voos[data]), REMOVEFILTERS())
+			VAR Anterior =
+			    IF(
+			        HASONEVALUE('Calendário'[Ano]),
+			        CALCULATE(
+			            [Voos planejados],
+			            SAMEPERIODLASTYEAR(
+			                CALCULATETABLE(
+			                    VALUES('Calendário'[Data]),
+			                    KEEPFILTERS('Calendário'[Data] <= UltimoDia)
+			                )
+			            )
+			        )
+			    )
+			RETURN
+			    IF(ISBLANK(Anterior), "sem ano anterior", FORMAT(DIVIDE([Voos planejados], Anterior) - 1, "+0.0%;-0.0%;0.0%", "pt-BR") & " vs. ano anterior")
+		displayFolder: 4. Apoio ao painel
+		lineageTag: c24dde20-7988-4bf2-a9b5-61f31e4819f8
+
+	/// Linha de apoio do cartão.
+	measure 'Texto cancelamento' =
+			VAR UltimoDia = CALCULATE(MAX(Voos[data]), REMOVEFILTERS())
+			VAR Anterior =
+			    IF(
+			        HASONEVALUE('Calendário'[Ano]),
+			        CALCULATE(
+			            [% Cancelamento],
+			            SAMEPERIODLASTYEAR(
+			                CALCULATETABLE(
+			                    VALUES('Calendário'[Data]),
+			                    KEEPFILTERS('Calendário'[Data] <= UltimoDia)
+			                )
+			            )
+			        )
+			    )
+			RETURN
+			    IF(ISBLANK(Anterior), "sem ano anterior", "ano anterior: " & FORMAT(Anterior, "0.0%", "pt-BR"))
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 4e42a402-ae21-41c5-a8d4-28ca640e516a
+
+	/// Linha de apoio do cartão.
+	measure 'Texto atraso 1h' =
+			VAR UltimoDia = CALCULATE(MAX(Voos[data]), REMOVEFILTERS())
+			VAR Anterior =
+			    IF(
+			        HASONEVALUE('Calendário'[Ano]),
+			        CALCULATE(
+			            [% Atraso de 1h ou mais],
+			            SAMEPERIODLASTYEAR(
+			                CALCULATETABLE(
+			                    VALUES('Calendário'[Data]),
+			                    KEEPFILTERS('Calendário'[Data] <= UltimoDia)
+			                )
+			            )
+			        )
+			    )
+			RETURN
+			    IF(ISBLANK(Anterior), "sem ano anterior", "ano anterior: " & FORMAT(Anterior, "0.0%", "pt-BR"))
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 6f29e04d-3d0e-48c1-a314-9c481d303faf
+
+	/// Linha de apoio do cartão.
+	measure 'Texto atraso médio' = "só entre os voos atrasados"
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 855ada3a-c0c0-4452-9a63-10e399870466
+
+	/// Cor fixa de cada grupo.
+	measure 'Cor empresa' =
+			SWITCH(
+			    SELECTEDVALUE(Empresa[Grupo]),
+			    "LATAM", "#ec4647",
+			    "Azul", "#257de0",
+			    "GOL", "#f2a600",
+			    "#8a8a8a"
+			)
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 15c02ca5-2919-4bcf-843d-5f85b198696d
+
+	/// Azul quando atrasa mais que a média do país.
+	measure 'Cor aeroporto' = IF([% Voos atrasados] > [% Voos atrasados Brasil], "#257de0", "#a9b4c0")
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 8e25290e-ffe5-41cd-94a3-180118a594ce
+
+	/// Verde quando melhora, vermelho quando piora.
+	measure 'Cor variação' =
+			VAR Variacao = [Variação da pontualidade (p.p.)]
+			RETURN
+			    SWITCH(TRUE(), ISBLANK(Variacao), "#52606d", Variacao < 0, "#c62828", "#00701a")
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 06cf7ccc-8112-4a79-8a66-eabc4c1bbd0b
+
+	/// Escala de azuis por faixa de atraso.
+	measure 'Cor mapa' =
+			VAR Atraso = [% Voos atrasados]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Atraso < 0.12, "#b5d3f6",
+			        Atraso < 0.15, "#86b6ee",
+			        Atraso < 0.18, "#5596e4",
+			        Atraso < 0.21, "#2b74cf",
+			        Atraso < 0.24, "#1d579f",
+			        "#0c2f5e"
+			    )
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 7ffb60e5-c9e0-4de8-aee8-86b1ef66c9ab
+
+	/// Fundo da matriz de dia e horário.
+	measure 'Cor calor' =
+			VAR Atraso = [% Atrasados (mín. 100 voos)]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(Atraso), "#ffffff",
+			        Atraso < 0.08, "#dbe9fb",
+			        Atraso < 0.11, "#b3d1f5",
+			        Atraso < 0.14, "#7fb2ec",
+			        Atraso < 0.17, "#4a90e2",
+			        Atraso < 0.20, "#2468b8",
+			        "#164a86"
+			    )
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 56bb2bdc-3a54-4b06-a6a3-1f644e43de28
+
+	/// Texto branco nas células escuras.
+	measure 'Cor texto calor' = IF([% Atrasados (mín. 100 voos)] >= 0.14, "#ffffff", "#1f2933")
+		displayFolder: 4. Apoio ao painel
+		lineageTag: a6e3758e-d31e-4cb7-9bb0-2ce1057eb710
+
+	/// Azul nas 3 melhores horas, vermelho nas 3 piores.
+	measure 'Cor horário' =
+			VAR Horas =
+			    FILTER(
+			        ALLSELECTED('Horário'[Hora da partida], 'Horário'[hora]),
+			        NOT ISBLANK([% Atrasados (mín. 100 voos)])
+			    )
+			VAR Atual = [% Atrasados (mín. 100 voos)]
+			VAR Melhor = RANKX(Horas, [% Atrasados (mín. 100 voos)], Atual, ASC)
+			VAR Pior = RANKX(Horas, [% Atrasados (mín. 100 voos)], Atual, DESC)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(Atual), "#a9b4c0",
+			        Melhor <= 3, "#257de0",
+			        Pior <= 3, "#ec4647",
+			        "#a9b4c0"
+			    )
+		displayFolder: 4. Apoio ao painel
+		lineageTag: 934a910f-209e-49cf-831e-720c95cf0833
+
+	column Coluna
+		dataType: string
+		isHidden
+		lineageTag: 7b963061-4676-4945-b620-5c2790a37ddc
+		summarizeBy: none
+		sourceColumn: Coluna
+
+	partition _Medidas = m
+		mode: import
+		source = #table(type table [Coluna = text], {})
+

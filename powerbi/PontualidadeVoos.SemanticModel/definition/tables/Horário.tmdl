@@ -1,0 +1,57 @@
+table Horário
+	lineageTag: bda803a0-ea16-4059-8727-afe00aa69288
+
+	column hora
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 81b05af9-2d16-410a-a3af-7fd5e43ea372
+		summarizeBy: none
+		sourceColumn: hora
+
+	column 'Hora da partida'
+		dataType: string
+		lineageTag: 8e779737-9d36-4660-bdf0-347fb6645e8e
+		summarizeBy: none
+		sourceColumn: hora_rotulo
+		sortByColumn: hora
+
+	column 'Período do dia'
+		dataType: string
+		lineageTag: 8d1c41e8-d41e-4e26-9b83-813fe846e82a
+		summarizeBy: none
+		sourceColumn: periodo
+		sortByColumn: periodo_num
+
+	column periodo_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 97f09b95-c6f6-4c72-8b97-139cf11f3902
+		summarizeBy: none
+		sourceColumn: periodo_num
+
+	column 'Faixa de 3h'
+		dataType: string
+		lineageTag: 3dde1102-07bd-4413-a1e0-440249e52436
+		summarizeBy: none
+		sourceColumn: faixa_3h
+		sortByColumn: faixa_3h_num
+
+	column faixa_3h_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 047a96a5-774b-4b64-afef-e1261a0b01b5
+		summarizeBy: none
+		sourceColumn: faixa_3h_num
+
+	partition Horário = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_hora.parquet"))
+				in
+				    Fonte
+

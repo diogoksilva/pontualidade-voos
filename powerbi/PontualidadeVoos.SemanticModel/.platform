@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PontualidadeVoos"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "94d32592-883a-4350-98db-df0843827c73"
+  }
+}

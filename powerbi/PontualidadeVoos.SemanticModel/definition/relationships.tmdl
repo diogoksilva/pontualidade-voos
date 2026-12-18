@@ -1,0 +1,24 @@
+relationship voos_data
+	fromColumn: Voos.data
+	toColumn: Calendário.Data
+
+relationship voos_hora
+	fromColumn: Voos.hora
+	toColumn: Horário.hora
+
+relationship voos_empresa
+	fromColumn: Voos.empresa
+	toColumn: Empresa.empresa
+
+relationship voos_id_origem
+	fromColumn: Voos.id_origem
+	toColumn: Origem.id_aeroporto
+
+relationship voos_id_destino
+	fromColumn: Voos.id_destino
+	toColumn: Destino.id_aeroporto
+
+relationship voos_id_rota
+	fromColumn: Voos.id_rota
+	toColumn: Rota.id_rota
+

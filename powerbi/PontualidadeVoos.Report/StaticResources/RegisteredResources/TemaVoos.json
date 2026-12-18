@@ -1,0 +1,17 @@
+{
+  "name": "Pontualidade dos voos",
+  "dataColors": [
+    "#257de0",
+    "#ec4647",
+    "#f2a600",
+    "#8a8a8a",
+    "#00b894",
+    "#008a17"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1f2933",
+  "tableAccent": "#257de0",
+  "good": "#008a17",
+  "neutral": "#d4d4d4",
+  "bad": "#c62828"
+}

@@ -1,0 +1,32 @@
+table Rota
+	lineageTag: 66b11784-4201-4b6d-b314-c3ba452da850
+
+	column id_rota
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: c526d1d1-92e0-4014-9d20-19dd7be3cc95
+		summarizeBy: none
+		sourceColumn: id_rota
+
+	column Rota
+		dataType: string
+		lineageTag: 56c0a7b3-3db1-40fa-9bee-9303e17b0f54
+		summarizeBy: none
+		sourceColumn: rota
+
+	column 'Rota completa'
+		dataType: string
+		lineageTag: ab3263f7-8f81-4832-ac0a-a342a9774e84
+		summarizeBy: none
+		sourceColumn: rota_completa
+
+	partition Rota = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_rota.parquet"))
+				in
+				    Fonte
+

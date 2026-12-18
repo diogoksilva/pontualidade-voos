@@ -1,0 +1,31 @@
+table Empresa
+	lineageTag: 19c50e54-60b4-455d-be56-7e2df819fac4
+
+	column empresa
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 58f71435-b353-429e-a1da-2a5245dffe48
+		summarizeBy: none
+		sourceColumn: empresa
+
+	column 'Empresa aérea'
+		dataType: string
+		lineageTag: 877edc08-7048-4f8d-bc39-3a4fc6082de0
+		summarizeBy: none
+		sourceColumn: nome
+
+	column Grupo
+		dataType: string
+		lineageTag: 4c2b9e5c-8632-4978-890b-528d5405900a
+		summarizeBy: none
+		sourceColumn: grupo
+
+	partition Empresa = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_empresa.parquet"))
+				in
+				    Fonte
+

@@ -1,0 +1,80 @@
+table Destino
+	lineageTag: 73cc7893-7963-425b-b6d1-b6f249a531f1
+
+	column id_aeroporto
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 2ce68980-079b-4290-8f2b-625c471797e7
+		summarizeBy: none
+		sourceColumn: id_aeroporto
+
+	column Destino
+		dataType: string
+		lineageTag: f6630bba-126c-4417-affd-0431670af234
+		summarizeBy: none
+		sourceColumn: aeroporto
+
+	column 'Destino sigla'
+		dataType: string
+		lineageTag: 17ae8b6d-e34d-453e-9b85-15fae67b2a38
+		summarizeBy: none
+		sourceColumn: sigla
+
+	column 'Destino cidade'
+		dataType: string
+		lineageTag: dfba85a5-e0bf-4cbc-8f6a-a9182cc0e558
+		summarizeBy: none
+		sourceColumn: cidade
+
+	column 'Destino UF'
+		dataType: string
+		lineageTag: 15e0b5af-b878-4d98-a396-ad7344089ae8
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: uf
+
+	column 'Destino região'
+		dataType: string
+		lineageTag: cfd0f4f4-630a-475b-a5e4-d88683be9948
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column 'Destino latitude'
+		dataType: double
+		lineageTag: e9390587-8e95-466b-9a0d-c55a16a21b77
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column 'Destino longitude'
+		dataType: double
+		lineageTag: d8d8c78c-50ed-4616-93f3-007a67bb4896
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column icao
+		dataType: string
+		isHidden
+		lineageTag: 6b4a60bb-93df-4846-a2dd-f27cfe3c8e0e
+		summarizeBy: none
+		sourceColumn: icao
+
+	column fuso
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1e7694e0-2eaa-4692-8036-2022d14ab50a
+		summarizeBy: none
+		sourceColumn: fuso
+
+	partition Destino = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/dim_aeroporto.parquet"))
+				in
+				    Fonte
+

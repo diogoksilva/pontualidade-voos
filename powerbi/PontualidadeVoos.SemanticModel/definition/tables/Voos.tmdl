@@ -1,0 +1,92 @@
+table Voos
+	lineageTag: 71aea3bf-3746-4a2e-b3c3-f9bbc815d373
+
+	column data
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 3375483a-e0a8-470f-8ddb-fea77ec17bb8
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59cb73e7-9bc7-4bd1-869a-d653ca9e7b36
+		summarizeBy: none
+		sourceColumn: hora
+
+	column empresa
+		dataType: string
+		isHidden
+		lineageTag: 52b4084e-6e7d-472c-b1d9-c9bbe15a5ff2
+		summarizeBy: none
+		sourceColumn: empresa
+
+	column id_origem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3d09ba4-c1fa-4320-95b0-ed3972357fee
+		summarizeBy: none
+		sourceColumn: id_origem
+
+	column id_destino
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 61b2181a-d659-4072-a9fc-5cd742aa3481
+		summarizeBy: none
+		sourceColumn: id_destino
+
+	column id_rota
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 703c4e74-daef-4733-971a-d0b208aff071
+		summarizeBy: none
+		sourceColumn: id_rota
+
+	column assentos
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 57e9ca17-db89-43f9-9263-7e888a48612e
+		summarizeBy: none
+		sourceColumn: assentos
+
+	column cancelado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3aa53a89-b20c-4d9f-ba72-569f27085774
+		summarizeBy: none
+		sourceColumn: cancelado
+
+	column atraso_partida_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65de9052-2917-4748-8f15-63a41c4a4e27
+		summarizeBy: none
+		sourceColumn: atraso_partida_min
+
+	column atraso_chegada_min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d23e5ea-1da2-46c3-a833-d1fa51f53261
+		summarizeBy: none
+		sourceColumn: atraso_chegada_min
+
+	partition Voos = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(Web.Contents(PastaDados & "/fato_voos.parquet"))
+				in
+				    Fonte
+

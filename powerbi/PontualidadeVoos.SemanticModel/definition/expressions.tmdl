@@ -1,0 +1,6 @@
+/// Endereço da pasta data/processed no GitHub, de onde o painel lê os arquivos .parquet.
+expression PastaDados = "https://raw.githubusercontent.com/diogoksilva/pontualidade-voos/main/data/processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: aeba57b2-1875-4a95-9433-6f83ada9467a
+
+	annotation PBI_ResultType = Text
+
