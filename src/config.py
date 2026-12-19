@@ -73,3 +73,15 @@ NOMES_CURTOS = {
     "SBJI": "Ji-Paraná",
     "SBSJ": "São José dos Campos",
 }
+
+# Nome curto de cada aeroporto no rótulo das rotas ("Guarulhos → Uberlândia"). Nas cidades com
+# mais de um aeroporto, vale o nome do aeroporto; nas demais, o nome de exibição.
+NOMES_ROTA = {
+    "SBGR": "Guarulhos",
+    "SBSP": "Congonhas",
+    "SBKP": "Viracopos",
+    "SBGL": "Galeão",
+    "SBRJ": "Santos Dumont",
+    "SBCF": "Confins",
+    "SBBH": "Pampulha",
+}

@@ -137,7 +137,9 @@ def dim_rota(fato: pd.DataFrame, aeroportos: pd.DataFrame) -> pd.DataFrame:
     rotas["rota_completa"] = [
         f"{a.at[o, 'aeroporto']} → {a.at[d, 'aeroporto']}" for o, d in zip(rotas["id_origem"], rotas["id_destino"])
     ]
-    return rotas[["id_rota", "rota", "rota_completa"]]
+    curto = {r.id_aeroporto: cfg.NOMES_ROTA.get(r.icao, r.aeroporto) for r in aeroportos.itertuples()}
+    rotas["rota_cidades"] = [f"{curto[o]} → {curto[d]}" for o, d in zip(rotas["id_origem"], rotas["id_destino"])]
+    return rotas[["id_rota", "rota", "rota_cidades", "rota_completa"]]
 
 
 def dim_empresa(siglas: list[str]) -> pd.DataFrame:
@@ -186,7 +188,7 @@ def validar(fato: pd.DataFrame, aeroportos: pd.DataFrame, rotas: pd.DataFrame, e
     assert fato["data"].min() == pd.Timestamp(cfg.INICIO) and fato["data"].max() == pd.Timestamp(cfg.FIM)
     assert fato["data"].nunique() == (cfg.FIM - cfg.INICIO).days + 1, "há dias sem voo"
     assert set(fato["id_origem"]) | set(fato["id_destino"]) <= set(aeroportos["id_aeroporto"])
-    assert rotas["id_rota"].is_unique and rotas["rota"].is_unique
+    assert rotas["id_rota"].is_unique and rotas["rota"].is_unique and rotas["rota_cidades"].is_unique
     assert set(fato["empresa"]) == set(empresas["empresa"])
     assert fato.loc[fato["cancelado"] == 1, "atraso_chegada_min"].isna().all(), "cancelado com atraso"
 

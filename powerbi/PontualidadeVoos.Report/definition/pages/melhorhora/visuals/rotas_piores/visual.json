@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "rotas_piores",
   "position": {
-    "x": 704,
+    "x": 594,
     "y": 356,
     "z": 56000,
     "height": 338,
-    "width": 271,
+    "width": 326,
     "tabOrder": 56000
   },
   "visual": {
@@ -23,17 +23,45 @@
                       "Entity": "Rota"
                     }
                   },
-                  "Property": "Rota"
+                  "Property": "Rota (cidades)"
                 }
               },
-              "queryRef": "Rota.Rota",
-              "nativeQueryRef": "Rota",
+              "queryRef": "Rota.Rota (cidades)",
+              "nativeQueryRef": "Rota (cidades)",
               "active": true
             }
           ]
         },
         "Tooltips": {
           "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Aeroportos da rota"
+                }
+              },
+              "queryRef": "_Medidas.Aeroportos da rota",
+              "nativeQueryRef": "Aeroportos da rota"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Siglas da rota"
+                }
+              },
+              "queryRef": "_Medidas.Siglas da rota",
+              "nativeQueryRef": "Siglas da rota"
+            },
             {
               "field": {
                 "Measure": {
@@ -126,7 +154,7 @@
             "maxMarginFactor": {
               "expr": {
                 "Literal": {
-                  "Value": "45L"
+                  "Value": "55L"
                 }
               }
             }

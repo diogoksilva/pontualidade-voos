@@ -75,8 +75,8 @@ recebe tabelas prontas e leves: 7 MB em parquet, contra 570 MB dos CSV originais
 
 - **Atraso na chegada** = chegada real − chegada prevista, em minutos. Valor negativo
   significa que o voo chegou adiantado.
-- **Pontual** = chegou com **menos de 15 minutos** de atraso. É a regra usada pela ANAC e
-  pelas companhias, e a mais comum no mundo.
+- **Pontual** = chegou com **menos de 15 minutos** de atraso. É o padrão internacional
+  do setor aéreo. A ANAC usa outra régua nos próprios registros (ver a seção 8).
 - **Voos cancelados** não têm atraso. Eles contam para a taxa de cancelamento, mas ficam
   fora da pontualidade.
 - **Atrasos absurdos** (antes de −2 horas ou depois de +24 horas) são tratados como erro de
@@ -128,7 +128,7 @@ funcionem de forma previsível.
 | **Empresa** | 12 | Empresa aérea, Grupo | Grupo junta as empresas pequenas em "Demais empresas" |
 | **Origem** | 167 | Origem, sigla, cidade, UF, região, latitude, longitude | Mesma lista de aeroportos que Destino |
 | **Destino** | 167 | Destino, sigla, cidade, UF, região, latitude, longitude | |
-| **Rota** | 1.206 | Rota (GRU → MAO), Rota completa | |
+| **Rota** | 1.206 | Rota (GRU → MAO), Rota (cidades) (Guarulhos → Manaus), Rota completa (São Paulo (Guarulhos) → Manaus) | |
 | **_Medidas** | – | – | Tabela vazia que só guarda as medidas, organizadas em pastas |
 
 ### Relacionamentos
@@ -258,6 +258,17 @@ São medidas que não são indicadores por si só, mas controlam o que cada grá
 | **% Atrasados (8 piores rotas)** | Ordena as rotas com volume mínimo pela % de atrasos, do maior para o menor, e mostra as 8 primeiras |
 | **% Atrasados (8 melhores rotas)** | Mesma lógica, do menor para o maior. O `FILTER` antes do `RANKX` tira as rotas sem volume mínimo, senão elas (vazias) ocupariam as primeiras posições |
 
+O `RANKX` percorre a tabela `Rota` inteira (`ALLSELECTED(Rota)`), e não uma coluna. Assim o
+ranking funciona com qualquer coluna de rota no eixo do gráfico, seja a de siglas, seja a
+de nomes.
+
+**Dica dos gráficos de rotas**
+
+| Medida | O que mostra |
+|---|---|
+| **Aeroportos da rota** | Nome completo dos aeroportos, por exemplo "São Paulo (Guarulhos) → Manaus" |
+| **Siglas da rota** | Códigos IATA, por exemplo "GRU → MAO" |
+
 `ALLSELECTED` dentro do `RANKX` faz o ranking respeitar os filtros da página. Se o usuário
 escolhe "Origem: Brasília", o ranking passa a ser das rotas que saem de Brasília.
 
@@ -351,10 +362,10 @@ Salvador.
 
 | Gráfico | O que mostra | Como ler |
 |---|---|---|
-| **Chance de chegar atrasado, por hora da partida** (colunas) | `% Atrasados (mín. 100 voos)` para cada hora, no horário local | Azul: as 3 horas com menos atrasos. Vermelho: as 3 com mais. No país, o melhor é sair entre 4h e 6h (7% a 8%) e o pior, às 18h, 19h e 23h (cerca de 21%) |
-| **Dia da semana e horário** (matriz) | % de atrasados por dia da semana e faixa de 3 horas | Funciona como mapa de calor: quanto mais escuro, pior. A sexta das 18h às 20h é a pior combinação (26,1%) |
-| **Rotas que mais atrasam** (barras vermelhas) | As 8 rotas com maior % de atrasos, com pelo menos 3 voos por dia | Sem filtro, todas saem de Guarulhos |
-| **Rotas que menos atrasam** (barras azuis) | As 8 rotas com menor % de atrasos, mesma regra | Várias passam por Brasília. SDU → BSB é a melhor, com 6,8% |
+| **Chance de chegar atrasado, por hora da partida** (colunas) | `% Atrasados (mín. 100 voos)` para cada hora, no horário local | Azul: as 3 horas com menos atrasos. Vermelho: as 3 com mais. No país, o melhor é sair entre 4h e 6h (7% a 8%) e o pior, às 18h, 19h e 23h (21% a 22%) |
+| **Dia da semana e horário** (matriz) | % de atrasados por dia da semana e faixa de 3 horas | Funciona como mapa de calor: quanto mais escuro, pior. A sexta das 18h às 20h é a pior combinação (26,1%), seguida da quinta no mesmo horário (25,6%) |
+| **Rotas que mais atrasam** (barras vermelhas) | As 8 rotas com maior % de atrasos, com pelo menos 3 voos por dia. O rótulo usa o nome curto dos aeroportos; a dica mostra o nome completo e as siglas | Sem filtro, todas saem de Guarulhos |
+| **Rotas que menos atrasam** (barras azuis) | As 8 rotas com menor % de atrasos, mesma regra | Várias passam por Brasília. Santos Dumont → Brasília é a melhor, com 6,8% |
 
 **Por que a % de atrasados, e não a de pontualidade, nesta página:** a pergunta é "qual a
 chance de eu atrasar?". Barras maiores para o pior resultado são lidas mais rápido.
@@ -375,8 +386,19 @@ parquet, e comparados com as medidas DAX, com e sem filtros:
 | Pontualidade jan–out 2026 | 83,2% | 83,2% |
 | LATAM em 2026 | 79,6% | 79,6% |
 | Voos atrasados em Guarulhos, 2026 | 29,3% | 29,3% |
-| Pior rota (GRU → UDI) | 30,6% | 30,6% |
-| Melhor rota (SDU → BSB) | 6,8% | 6,8% |
+| Pior rota (Guarulhos → Uberlândia) | 30,6% | 30,6% |
+| Melhor rota (Santos Dumont → Brasília) | 6,8% | 6,8% |
+
+Depois, uma auditoria independente refez o recorte direto nos CSVs brutos da ANAC, sem usar
+o código do projeto, e recalculou todos os números do README. Ela também confirmou que:
+
+- os 22 arquivos têm o mesmo cabeçalho e somam 1.858.486 registros;
+- a ANAC grava os horários no horário de Brasília (as durações previstas de ida e volta,
+  como Guarulhos ↔ Manaus, são iguais), o que justifica converter para o horário local;
+- o atraso calculado bate, faixa por faixa, com a classificação da própria ANAC ("Pontual",
+  "Atraso 30-60" etc.);
+- há só 24 voos repetidos por duas empresas e 4 voos com dois registros (um realizado e
+  um cancelado), um efeito desprezível no resultado.
 
 Também foram testados os casos de borda: filtro em 2025 (os textos mostram "sem ano
 anterior"), região Norte, região Sul e Origem = Brasília (ranking de horas e rotas).
@@ -389,8 +411,11 @@ partiram atrasados conseguiram chegar no horário, recuperando o tempo no ar. A
 pontualidade na partida está disponível como medida, para quem quiser comparar.
 
 **Por que 15 minutos?**
-É o limite usado pela ANAC, pelas companhias e pela maioria dos estudos de aviação. Usar o
-mesmo limite permite comparar com outras fontes.
+É o limite usado pelas consultorias de aviação (como OAG e Cirium), pelo Departamento de
+Transportes dos EUA e pela maioria dos estudos. Usar o mesmo limite permite comparar com
+outras fontes. A ANAC, nos próprios registros, chama de pontual o voo com até 30 minutos de
+atraso. Por essa régua, a pontualidade de jan–out cairia menos: de 93,3% em 2025 para
+91,6% em 2026.
 
 **Por que tirar os voos internacionais?**
 Os cancelamentos internacionais registrados no VRA incluem horários reservados que não
@@ -400,8 +425,9 @@ taxa de cancelamento sem refletir o que o passageiro vive.
 **A LATAM é pior porque voa mais em Guarulhos?**
 Em parte. 22% dos voos da LATAM partem de Guarulhos, contra 12% dos da GOL. Para separar
 o efeito da malha, as duas foram comparadas só nas mesmas rotas, no mesmo horário e no
-mesmo mês: a diferença cai de 5,6 para 4,0 pontos. Ou seja, a malha explica cerca de
-30% da diferença, e o restante vem da própria operação.
+mesmo mês: a diferença cai de 5,6 para 4,4 pontos (média das diferenças em cada
+combinação de rota, hora e mês, pesada pelo número de voos). Ou seja, a malha explica
+cerca de um quinto da diferença, e o restante vem da própria operação.
 
 **Por que comparar com "o mesmo período do ano anterior"?**
 Os dados de 2026 vão até outubro. Comparar 10 meses de 2026 com 12 meses de 2025 misturaria

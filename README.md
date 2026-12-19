@@ -8,8 +8,9 @@ aeroportos, rotas e horários mais atrasam, e qual a melhor hora para voar.
   da ANAC: um registro por voo, com horário previsto e real de partida e de chegada.
 - **Ferramentas:** Python e SQL (DuckDB) para limpar os dados e montar o modelo; Power BI
   (modelo em estrela, DAX e Power Query) para o painel.
-- **Pontual:** voo que chegou com menos de 15 minutos de atraso, a regra usada pela ANAC e
-  pelas companhias.
+- **Pontual:** voo que chegou com menos de 15 minutos de atraso, o padrão internacional do
+  setor aéreo. A ANAC, nos próprios registros, chama de pontual o voo com até 30 minutos de
+  atraso. Por essa régua mais folgada, a pontualidade de 2026 (jan–out) seria 91,6%.
 
 ![Visão geral do painel](docs/img/1_visao_geral.png)
 
@@ -24,19 +25,20 @@ aeroportos, rotas e horários mais atrasam, e qual a melhor hora para voar.
    (38 minutos, contra 46 da GOL e 51 da Azul). Parte da diferença para a GOL vem da malha:
    22% dos voos da LATAM partem de Guarulhos, o aeroporto que mais atrasa, contra 12% dos
    da GOL. No período todo, a diferença entre as duas é de 5,6 pontos. Comparando só nas
-   mesmas rotas, no mesmo horário e no mesmo mês, ela cai para 4,0 pontos, mas não
+   mesmas rotas, no mesmo horário e no mesmo mês, ela cai para 4,4 pontos, mas não
    desaparece.
 3. **Guarulhos é o gargalo.** Em 2026, 29,3% dos voos que partiram de lá chegaram atrasados,
    o pior resultado entre os 15 maiores aeroportos. Congonhas vem em seguida, com 19,1%. As
-   8 rotas que mais atrasam (com pelo menos 3 voos por dia) saem todas de Guarulhos, como
-   GRU → Uberlândia e GRU → Manaus, com cerca de 30% de atrasos.
+   8 rotas que mais atrasam (com pelo menos 3 voos por dia) saem todas de Guarulhos. No
+   período todo, as piores são Guarulhos → Uberlândia (30,6%) e Guarulhos → Manaus (30,1%).
+   Só em 2026, Guarulhos → Manaus chega a 38,7%.
 4. **Voar cedo é a melhor escolha.** Voos que partem entre 4h e 6h atrasam em 7% a 8% das
-   vezes. Entre 18h e 19h, em 21%. O atraso se acumula ao longo do dia, porque cada avião
+   vezes. Entre 18h e 19h, em 21% a 22%. O atraso se acumula ao longo do dia, porque cada avião
    faz vários voos seguidos. O pior momento da semana é a sexta-feira das 18h às 20h, com
-   26% de atrasos.
+   26,1% de atrasos, seguida de perto pela quinta no mesmo horário (25,6%).
 5. **Dezembro de 2025 foi o pior mês da série, por causa do clima.** Só 73,2% dos voos
    chegaram no horário. Nos dias 10 e 11, um ciclone extratropical atingiu São Paulo e
-   levou a mais de 300 cancelamentos. Em 2026, o pior mês foi setembro: 79,5% no horário
+   levou a 785 cancelamentos no país nesses dois dias, contra uma média de 38 por dia. Em 2026, o pior mês foi setembro: 79,5% no horário
    e 3,0% dos voos cancelados.
 
 ## O painel
@@ -103,7 +105,7 @@ erDiagram
 | Horário | 24 | Hora da partida, período do dia e faixa de 3 horas |
 | Empresa | 12 | Nome e grupo (LATAM, Azul, GOL e demais) |
 | Origem e Destino | 167 cada | Aeroporto, cidade, UF, região e coordenadas |
-| Rota | 1.206 | Par origem → destino |
+| Rota | 1.206 | Par origem → destino, com siglas (GRU → UDI) e nomes (Guarulhos → Uberlândia) |
 
 As coordenadas e os códigos IATA dos aeroportos vêm do [OurAirports](https://ourairports.com/data/).
 

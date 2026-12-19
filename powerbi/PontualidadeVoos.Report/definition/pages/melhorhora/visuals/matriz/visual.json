@@ -6,7 +6,7 @@
     "y": 356,
     "z": 55000,
     "height": 338,
-    "width": 670,
+    "width": 560,
     "tabOrder": 55000
   },
   "visual": {
@@ -47,7 +47,8 @@
               },
               "queryRef": "Calendário.Dia da semana",
               "nativeQueryRef": "Dia da semana",
-              "active": true
+              "active": true,
+              "displayName": "Dia"
             }
           ]
         },
@@ -168,7 +169,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },
@@ -356,7 +357,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "66D"
+                  "Value": "60D"
                 }
               }
             }
@@ -370,7 +371,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "90D"
+                  "Value": "50D"
                 }
               }
             }

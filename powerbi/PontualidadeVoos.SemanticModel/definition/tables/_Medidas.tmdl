@@ -198,7 +198,7 @@ table _Medidas
 			VAR Atual = [% Atrasados (volume mínimo)]
 			RETURN
 			    IF(
-			        NOT ISBLANK(Atual) && RANKX(ALLSELECTED(Rota[Rota]), [% Atrasados (volume mínimo)]) <= 8,
+			        NOT ISBLANK(Atual) && RANKX(ALLSELECTED(Rota), [% Atrasados (volume mínimo)]) <= 8,
 			        Atual
 			    )
 		formatString: 0.0%;-0.0%;0.0%
@@ -209,7 +209,7 @@ table _Medidas
 	measure '% Atrasados (8 melhores rotas)' =
 			VAR Atual = [% Atrasados (volume mínimo)]
 			VAR Rotas =
-			    FILTER(ALLSELECTED(Rota[Rota]), NOT ISBLANK([% Atrasados (volume mínimo)]))
+			    FILTER(ALLSELECTED(Rota), NOT ISBLANK([% Atrasados (volume mínimo)]))
 			RETURN
 			    IF(
 			        NOT ISBLANK(Atual) && RANKX(Rotas, [% Atrasados (volume mínimo)], , ASC) <= 8,
@@ -408,3 +408,12 @@ table _Medidas
 		mode: import
 		source = #table(type table [Coluna = text], {})
 
+	/// Siglas da rota, para a dica dos gráficos de rotas.
+	measure 'Siglas da rota' = SELECTEDVALUE(Rota[Rota])
+		displayFolder: 4. Apoio ao painel
+		lineageTag: e90ef974-9923-415d-b00c-21a766448f4f
+
+	/// Nome completo dos aeroportos da rota, para a dica dos gráficos de rotas.
+	measure 'Aeroportos da rota' = SELECTEDVALUE(Rota[Rota completa])
+		displayFolder: 4. Apoio ao painel
+		lineageTag: cde8d504-8d9d-4689-84cd-4e4d49f3701d

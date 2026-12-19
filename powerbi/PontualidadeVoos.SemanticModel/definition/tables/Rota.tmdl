@@ -16,6 +16,15 @@ table Rota
 		summarizeBy: none
 		sourceColumn: rota
 
+	/// Rota com o nome curto de cada aeroporto, para os rótulos dos gráficos.
+	column 'Rota (cidades)'
+		dataType: string
+		lineageTag: 0d033a8e-bf98-4f99-bad7-51e385a3bed4
+		summarizeBy: none
+		sourceColumn: rota_cidades
+
+		annotation SummarizationSetBy = Automatic
+
 	column 'Rota completa'
 		dataType: string
 		lineageTag: ab3263f7-8f81-4832-ac0a-a342a9774e84
